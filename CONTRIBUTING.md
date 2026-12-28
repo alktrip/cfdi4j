@@ -48,6 +48,8 @@ Optional profiles:
 - The coverage reports `docs/rules-coverage.md` and `docs/rules-coverage-pagos20.md` are generated.
   After changing rules, regenerate them with `./mvnw verify -Drules.coverage.write=true` and commit
   the result.
+- The project page in `site/` shows those reports and the quick start. If `SiteTest` fails after such
+  a change, regenerate its data with `./mvnw verify -Dsite.write=true` and commit `site/data.js`.
 - Arithmetic changes need a property-based test (jqwik).
 - Anything that changes the XML or the cadena original must keep the golden files passing. The
   expected values of those files are produced without cfdi4j.

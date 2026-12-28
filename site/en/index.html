@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cfdi4j: CFDI 4.0 in Java</title>
+<meta name="description" content="Open-source Java library to create, validate, seal and verify Mexican electronic invoices (CFDI 4.0) and the complemento de pagos 2.0. No network calls, and every rule traced to its public SAT document.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbe8ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#270a1a">
+<link rel="canonical" href="https://alktrip.github.io/cfdi4j/en/">
+<link rel="alternate" hreflang="es" href="https://alktrip.github.io/cfdi4j/">
+<link rel="alternate" hreflang="en" href="https://alktrip.github.io/cfdi4j/en/">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://alktrip.github.io/cfdi4j/en/">
+<meta property="og:title" content="cfdi4j: CFDI 4.0 in Java">
+<meta property="og:description" content="Create, validate, seal and verify Mexican electronic invoices with a small, typed API.">
+<meta property="og:image" content="https://alktrip.github.io/cfdi4j/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../img/logo.svg" alt="">cfdi4j</a>
+    <nav aria-label="Main">
+      <a href="#quick-start">Quick start</a>
+      <a href="#rules">Rules</a>
+      <a href="#modules">Modules</a>
+      <a href="#scope">Scope</a>
+      <a class="keep" href="https://github.com/alktrip/cfdi4j">GitHub</a>
+      <a class="keep" href="../" hreflang="es" lang="es">Español</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+  <svg viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div>
+      <h1>CFDI 4.0 in Java, from invoice to seal</h1>
+      <p class="lead">A CFDI is the XML invoice every business in Mexico must issue. cfdi4j creates, validates, seals and verifies them with a small, typed API. It derives the amounts, applies the SAT error matrix and signs with your CSD, without a single network call.</p>
+      <div class="actions">
+        <a class="btn main" href="#quick-start">Get started</a>
+        <a class="btn" href="https://github.com/alktrip/cfdi4j">View on GitHub</a>
+      </div>
+      <p class="facts">Open source (Apache 2.0). Java 21 or later.</p>
+    </div>
+    <div>
+      <form class="paper" id="demo" onsubmit="return false" aria-label="Sample CFDI, editable">
+        <header><b>Sample invoice</b><span>CFDI 4.0, ingreso<br>14 November 2026</span></header>
+        <dl>
+          <div><dt>Issuer</dt><dd>ESCUELA KEMPER URGATE<br><small>EKU9003173C9</small></dd></div>
+          <div><dt><label for="f-receptor">Recipient</label></dt><dd><input id="f-receptor" autocomplete="off" spellcheck="false" value="XENON INDUSTRIAL ARTICLES" data-sealed="XENON INDUSTRIAL ARTICLES"></dd></div>
+        </dl>
+        <div class="row">
+          <div><label for="f-concepto">Item</label><input id="f-concepto" autocomplete="off" spellcheck="false" value="Servicio" data-sealed="Servicio"></div>
+          <div class="price"><span class="cap">VAT 16%</span><p>16.00</p></div>
+          <div><label for="f-total">Total (MXN)</label><input id="f-total" autocomplete="off" inputmode="decimal" value="116.00" data-sealed="116.00"></div>
+        </div>
+        <div class="stamp">
+          <svg id="rosette" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <div>
+            <div aria-live="polite"><p class="verdict" id="verdict">Sealed invoice</p><p class="verdict-text" id="verdict-text">Turn on JavaScript to check the seal here.</p></div>
+            <button class="restore" id="restore" type="button" hidden>Restore the original</button>
+            <p class="seal" id="seal"></p>
+          </div>
+        </div>
+      </form>
+      <p class="under">Change any value with a dashed line. cfdi4j sealed this CFDI with the SAT's public test certificate, and your browser checks the RSA signature every time you type. It has no fiscal validity.</p>
+    </div>
+  </div>
+</div>
+
+<section id="quick-start">
+  <div class="wrap">
+    <h2>Build, validate, seal and verify</h2>
+    <p class="sub">The builder derives <code>SubTotal</code>, <code>Total</code>, the item's <code>Importe</code> and the taxes with the official rounding, and never overwrites a value you set.</p>
+    <div class="start">
+      <figure class="code">
+        <figcaption>QuickStart.java, imports omitted <button class="copy" type="button">Copy</button></figcaption>
+        <pre tabindex="0"><code id="quickstart" data-java="1">Csd csd = Csd.load(dir.resolve("csd.cer"), dir.resolve("csd.key"), "12345678a".toCharArray());
+Comprobante cfdi = Comprobante.builder().fecha(LocalDateTime.of(2026, 11, 14, 10, 30)).lugarExpedicion("72000")
+    .tipoDeComprobante(TipoDeComprobante.INGRESO).exportacion(Exportacion.NO_APLICA).moneda(Moneda.MXN)
+    .formaPago(FormaPago.TRANSFERENCIA).metodoPago(MetodoPago.PUE)
+    .emisor(e -&gt; e.rfc("EKU9003173C9").nombre("ESCUELA KEMPER URGATE").regimenFiscal(RegimenFiscal.GENERAL_PM))
+    .receptor(r -&gt; r.rfc("XIA190128J61").nombre("XENON INDUSTRIAL ARTICLES").domicilioFiscalReceptor("76343")
+        .regimenFiscalReceptor(RegimenFiscal.GENERAL_PM).usoCFDI(UsoCFDI.GASTOS_EN_GENERAL))
+    .concepto(c -&gt; c.claveProdServ("01010101").cantidad("1").claveUnidad("ACT").descripcion("Servicio")
+        .valorUnitario("100.00").objetoImp(ObjetoImp.SI_OBJETO).trasladoIva16())
+    .build();
+
+ValidationResult result = Cfdi4j.validate(cfdi);        // business rules + XSD
+String xml = Cfdi4j.seal(cfdi, csd).toXml();             // cadena original + SHA256withRSA
+boolean intact = Cfdi4j.verify(xml).isValid();           // not altered since it was sealed</code></pre>
+      </figure>
+      <div class="two">
+        <div>
+          <h3>1. Build the library</h3>
+          <p>Version 0.1.0 is not on Maven Central yet. Until then, install it in your local repository.</p>
+          <div class="code"><div class="bar">Terminal <button class="copy" type="button">Copy</button></div><pre tabindex="0"><code>git clone https://github.com/alktrip/cfdi4j.git
+cd cfdi4j
+./mvnw install</code></pre></div>
+        </div>
+        <div>
+          <h3>2. Add the dependency</h3>
+          <p>The facade brings the model, the XML and the sealing. Pagos 2.0 and the large catalogs are separate modules.</p>
+          <div class="code"><div class="bar">pom.xml <button class="copy" type="button">Copy</button></div><pre tabindex="0"><code>&lt;dependency&gt;
+  &lt;groupId&gt;io.github.alktrip&lt;/groupId&gt;
+  &lt;artifactId&gt;cfdi4j&lt;/artifactId&gt;
+  &lt;version&gt;0.1.0-SNAPSHOT&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></div>
+        </div>
+      </div>
+      <p>More examples: <a href="https://github.com/alktrip/cfdi4j/blob/main/cfdi4j-examples/src/main/java/io/github/alktrip/cfdi4j/examples/ReciboDePago.java">a payment receipt</a> and <a href="https://github.com/alktrip/cfdi4j/blob/main/cfdi4j-examples/src/main/java/io/github/alktrip/cfdi4j/examples/ValidarXml.java">checking an XML file</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rules" class="tinted">
+  <div class="wrap">
+    <h2>The SAT error matrix, code by code</h2>
+    <p class="sub">Each square is an official code. Pick one to see what it covers and how far it goes. The map comes from the same reports that every build checks; their notes are in Spanish.</p>
+    <div class="rules">
+      <div class="map">
+        <h3>CFDI 4.0</h3><div class="cells" id="cfdi" role="group" aria-label="CFDI 4.0 codes"></div>
+        <h3>Complemento de pagos 2.0</h3><div class="cells" id="pagos" role="group" aria-label="Pagos 2.0 codes"></div>
+      </div>
+      <div>
+        <ul class="legend">
+          <li><i class="i0"></i><b>200</b><span>Implemented</span></li>
+          <li><i class="i1"></i><b>11</b><span>Partial</span></li>
+          <li><i class="i2"></i><b>17</b><span>Needs an external service</span></li>
+          <li><i class="i3"></i><b>4</b><span>Does not apply to a library</span></li>
+        </ul>
+        <div class="detail" id="detail" aria-live="polite"><h3></h3><p></p><p></p><p></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="errors">
+  <div class="wrap">
+    <h2>Errors that say what to fix</h2>
+    <p class="sub">This is what <code>validate</code> answers if you change the total of the invoice above to 161.00 and its use to D01. Each violation has a code, a severity, a location and a message: the official text in Spanish, plus details in English.</p>
+    <div class="report">
+      <article><div><strong>CFDI40119</strong><span class="err">Error</span></div><div><code>/cfdi:Comprobante/@Total</code><p><span lang="es">El campo Total no corresponde con la suma del subtotal, menos los descuentos aplicables, más las contribuciones recibidas</span> […]. Expected: 116.00; found: 161.00.</p></div></article>
+      <article><div><strong>CFDI40161</strong><span class="err">Error</span></div><div><code>/cfdi:Comprobante/cfdi:Receptor/@UsoCFDI</code><p>[…] Use D01 does not apply to regime 601 or to the kind of person of RFC XIA190128J61.</p></div></article>
+      <article><div><strong>CFDI40138</strong><span class="warn">Warning</span></div><div><code>/cfdi:Comprobante/cfdi:Emisor/@Rfc</code><p>[…] Not verified: a TaxpayerRegistry (list of registered, not cancelled RFCs) is required.</p></div></article>
+    </div>
+    <p class="after">The last line is deliberate. What only the SAT can confirm, such as a registered RFC or a revoked certificate, never passes silently: it is reported as not verified until you plug in your own adapter.</p>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="wrap">
+    <h2>Use only the modules you need</h2>
+    <p class="sub">Each block rests on the ones below it. All of them are JPMS modules and also work on the class path.</p>
+    <div class="stack">
+      <div class="full facade"><h3>cfdi4j</h3><p>The facade: <code>validate</code>, <code>seal</code> and <code>verify</code>. <code>CfdiEngine</code> configures the clock, the locale and the ports.</p></div>
+      <div class="third opt"><h3>cfdi4j-pagos20</h3><p>Optional. Model, XML and rules of the complemento de pagos 2.0; it also uses <code>cfdi4j-xml</code>.</p></div>
+      <div class="third"><h3>cfdi4j-xml</h3><p>Reading, writing, XSD and cadena original with the official XSLT 2.0 (Saxon-HE).</p></div>
+      <div class="third"><h3>cfdi4j-crypto</h3><p>CSD, SHA256withRSA signing and verification, with the JDK only.</p></div>
+      <div class="third opt"><h3>cfdi4j-catalogs</h3><p>Optional. Products and services, units and postal codes. Add it and the validator finds it.</p></div>
+      <div class="full core"><h3>cfdi4j-core</h3><p>Model, builders, catalogs, rules and ports. No XML and no I/O: it can be used alone.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="testing" class="tinted">
+  <div class="wrap">
+    <h2>Checked against more than itself</h2>
+    <dl class="proof">
+      <div><dt>Expected results made without cfdi4j</dt><dd>The reference cadena original and seal are produced with Saxon, the SAT's XSLT and OpenSSL.</dd></div>
+      <div><dt>35 CryptoSys examples</dt><dd>The cadena original matches byte for byte. A document sealed by CfdiUtils verifies too.</dd></div>
+      <div><dt>An invalid case for every rule</dt><dd>A test fails if any rule lacks at least one valid and one invalid case.</dd></div>
+      <div><dt>Arithmetic with jqwik</dt><dd>Amounts, rounding and totals are tested with randomly generated values.</dd></div>
+      <div><dt>JDK 21 and 25</dt><dd>Every change builds on both, with Error Prone and a 90% coverage minimum.</dd></div>
+      <div><dt>Public sources only</dt><dd>Every SAT document is recorded with its URL, date and SHA-256 in <a href="https://github.com/alktrip/cfdi4j/blob/main/specs/SOURCES.md">SOURCES.md</a>.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="scope">
+  <div class="wrap">
+    <h2>What it does, what is next and what it will not do</h2>
+    <div class="scope">
+      <div><h3>Today</h3><ul>
+        <li>CFDI 4.0: model, XML, XSD and rules</li>
+        <li>Complemento de pagos 2.0</li>
+        <li>Sealing and verification with a CSD</li>
+        <li>Verification of the TimbreFiscalDigital 1.1</li>
+        <li>Other complements are kept as XML</li>
+      </ul></div>
+      <div><h3>On the <a href="https://github.com/alktrip/cfdi4j/blob/main/ROADMAP.md">roadmap</a></h3><ul>
+        <li>Nómina 1.2</li>
+        <li>Carta Porte 3.1</li>
+        <li>Comercio Exterior 2.0</li>
+        <li>Impuestos locales (local taxes)</li>
+        <li>Retenciones 2.0</li>
+      </ul></div>
+      <div><h3>Out of scope</h3><ul>
+        <li>Stamping or cancelling: cfdi4j is not a PAC, and a sealed CFDI must be sent to an authorized one</li>
+        <li>Querying SAT web services</li>
+        <li>Generating the PDF</li>
+        <li>CFDI 3.3 and earlier</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <svg viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h2>Found a case it does not cover?</h2>
+    <p class="sub">Open an issue with the matrix code and a sample without real data. Every new rule must cite the public SAT document it implements.</p>
+    <div class="actions">
+      <a class="btn main" href="https://github.com/alktrip/cfdi4j/issues/new/choose">Open an issue</a>
+      <a class="btn" href="https://github.com/alktrip/cfdi4j/blob/main/CONTRIBUTING.md">Contributing guide</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>cfdi4j is an independent project, not affiliated with or endorsed by the SAT. License: <a href="https://github.com/alktrip/cfdi4j/blob/main/LICENSE">Apache 2.0</a>.</p>
+    <nav aria-label="Footer"><a href="https://github.com/alktrip/cfdi4j/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/alktrip/cfdi4j/tree/main/docs/adr">Design decisions</a><a href="https://github.com/alktrip/cfdi4j/security/policy">Security</a><a href="../" hreflang="es" lang="es">Español</a></nav>
+  </div>
+</footer>
+<script src="../data.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>
