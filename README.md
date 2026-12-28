@@ -8,6 +8,8 @@
 
 Create, validate, seal and verify Mexican electronic invoices (**CFDI 4.0**) in Java.
 
+**[Project page](https://alktrip.github.io/cfdi4j/en/)**, with a sealed CFDI you can alter in the browser and a map of every rule.
+
 A CFDI is the XML invoice that every business in Mexico must issue. Getting one right means
 following the SAT's XSD schemas, its catalogs, an XSLT 2.0 transformation that produces the
 *cadena original*, an RSA signature with the issuer's certificate (CSD), and about 130 business

@@ -8,6 +8,8 @@
 
 Crea, valida, sella y verifica comprobantes fiscales digitales (**CFDI 4.0**) en Java.
 
+**[Página del proyecto](https://alktrip.github.io/cfdi4j/)**, con un CFDI sellado que puedes alterar en el navegador y un mapa de todas las reglas.
+
 Para emitir un CFDI correcto hay que cumplir:
 - los esquemas XSD del SAT y sus catálogos;
 - la transformación XSLT 2.0 que produce la cadena original;
